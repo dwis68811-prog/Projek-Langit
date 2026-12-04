@@ -46,3 +46,25 @@ export const skemaMasuk = z.object({
 });
 
 export type MasukanMasuk = z.infer<typeof skemaMasuk>;
+
+export const skemaBintangBaruApi = z.object({
+  nama: z.string().trim().min(3).max(80),
+  namaIlmiah: z.string().trim().min(3).max(80),
+  rasi: z.enum(RASI_PILIHAN, { error: "Pilih salah satu rasi bintang" }),
+  bulanTerbaik: z.string().trim().min(3).max(60),
+  ringkasan: z.string().trim().min(10).max(300),
+  tersedia: z.boolean().default(true),
+});
+
+export const skemaBintangUbahApi = skemaBintangBaruApi.partial().refine(
+  (nilai) => Object.keys(nilai).length > 0,
+  { error: "Kirim minimal satu field yang diubah." },
+);
+
+export const skemaKueriBintang = z.object({
+  halaman: z.coerce.number().int().min(1).default(1),
+  batas: z.coerce.number().int().min(1).max(50).default(10),
+  rasi: z.enum(RASI_PILIHAN).optional(),
+});
+
+export const skemaId = z.string().trim().min(1);

@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: Web Langit - API Bintang
+  version: 1.0.0
+  description: API katalog bintang Web Langit. Semua galat memakai RFC 9457.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:3000/api/v1
+security: []
+paths:
+  /bintang:
+    get:
+      summary: Daftar bintang dengan paginasi
+      operationId: daftarBintang
+      parameters:
+        - name: halaman
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: batas
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: rasi
+          in: query
+          schema:
+            $ref: '#/components/schemas/Rasi'
+      responses:
+        '200':
+          description: Satu halaman bintang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HalamanBintang'
+        '400':
+          $ref: '#/components/responses/Problem'
+    post:
+      summary: Membuat entri bintang baru
+      operationId: buatBintang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BintangBaru'
+      responses:
+        '201':
+          description: Bintang dibuat
+          headers:
+            Location:
+              description: URL bintang baru
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bintang'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /bintang/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdBintang'
+    get:
+      summary: Detail satu bintang
+      operationId: ambilBintang
+      responses:
+        '200':
+          description: Bintang ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bintang'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      summary: Memperbarui sebagian entri bintang
+      operationId: ubahBintang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BintangUbah'
+      responses:
+        '200':
+          description: Bintang diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bintang'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      summary: Menghapus entri bintang yang dapat dihapus
+      operationId: hapusBintang
+      responses:
+        '204':
+          description: Bintang berhasil dihapus
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /bintang/{id}/pengamatan:
+    parameters:
+      - $ref: '#/components/parameters/IdBintang'
+    get:
+      summary: Informasi pengamatan satu bintang
+      operationId: ambilPengamatanBintang
+      responses:
+        '200':
+          description: Informasi pengamatan ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataPengamatan'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    IdBintang:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    Rasi:
+      type: string
+      enum:
+        - Orion
+        - Canis Major
+        - Carina
+        - Scorpius
+        - Lyra
+        - Ursa Minor
+        - Taurus
+        - Lainnya
+    BintangBaru:
+      type: object
+      required:
+        - nama
+        - namaIlmiah
+        - rasi
+        - bulanTerbaik
+        - ringkasan
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 80
+        namaIlmiah:
+          type: string
+          minLength: 3
+          maxLength: 80
+        rasi:
+          $ref: '#/components/schemas/Rasi'
+        bulanTerbaik:
+          type: string
+          minLength: 3
+          maxLength: 60
+        ringkasan:
+          type: string
+          minLength: 10
+          maxLength: 300
+        tersedia:
+          type: boolean
+          default: true
+    BintangUbah:
+      type: object
+      minProperties: 1
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 80
+        namaIlmiah:
+          type: string
+          minLength: 3
+          maxLength: 80
+        rasi:
+          $ref: '#/components/schemas/Rasi'
+        bulanTerbaik:
+          type: string
+          minLength: 3
+          maxLength: 60
+        ringkasan:
+          type: string
+          minLength: 10
+          maxLength: 300
+        tersedia:
+          type: boolean
+    Bintang:
+      allOf:
+        - $ref: '#/components/schemas/BintangBaru'
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+    HalamanBintang:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bintang'
+        meta:
+          type: object
+    DataPengamatan:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: object
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+  responses:
+    Problem:
+      description: Galat dalam format Problem Details (RFC 9457)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

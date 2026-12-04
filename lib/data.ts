@@ -275,6 +275,47 @@ export function namaBintangSudahAda(nama: string): boolean {
   return dataBintang.some((b) => b.nama.trim().toLowerCase() === dicari);
 }
 
+const idBintangAwal = new Set(dataBintang.map((bintang) => bintang.id));
+
+export function ambilBintang(id: string): Bintang | undefined {
+  return dataBintang.find((bintang) => bintang.id === id);
+}
+
+export function ubahBintang(
+  id: string,
+  perubahan: Partial<
+    Pick<
+      MasukanBintang,
+      | "nama"
+      | "namaIlmiah"
+      | "rasi"
+      | "bulanTerbaik"
+      | "ringkasan"
+      | "tersedia"
+    >
+  >,
+): Bintang | null {
+  const bintang = ambilBintang(id);
+  if (!bintang) return null;
+  if (perubahan.nama !== undefined) bintang.nama = perubahan.nama;
+  if (perubahan.namaIlmiah !== undefined) bintang.namaIlmiah = perubahan.namaIlmiah;
+  if (perubahan.rasi !== undefined) bintang.rasi = perubahan.rasi;
+  if (perubahan.bulanTerbaik !== undefined) {
+    bintang.waktuPengamatan.bulanTerbaik = perubahan.bulanTerbaik;
+  }
+  if (perubahan.ringkasan !== undefined) bintang.ringkasan = perubahan.ringkasan;
+  if (perubahan.tersedia !== undefined) bintang.tersedia = perubahan.tersedia;
+  return bintang;
+}
+
+export function hapusBintang(id: string): "tidak-ada" | "terlindungi" | "berhasil" {
+  if (!ambilBintang(id)) return "tidak-ada";
+  if (idBintangAwal.has(id)) return "terlindungi";
+  const indeks = dataBintang.findIndex((bintang) => bintang.id === id);
+  dataBintang.splice(indeks, 1);
+  return "berhasil";
+}
+
 function buatSlug(nama: string): string {
   const dasar = nama
     .toLowerCase()
