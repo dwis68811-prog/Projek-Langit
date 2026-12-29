@@ -130,7 +130,7 @@ Berkas `.github/dependabot.yml` belum tersedia di repositori saat pemeriksaan. P
 2. Playwright belum menjadi dependensi dan belum ada tes browser. Uji tanpa login, peran salah, serta IDOR belum dibuktikan melalui E2E; yang tersedia adalah uji Route Handler terisolasi.
 3. Coverage dan Dependabot belum dikonfigurasi. Laporan cakupan dan file bukti Dependabot belum tersedia.
 4. `npm audit` melaporkan temuan high/critical. Upgrade yang ditawarkan dapat mencakup perubahan mayor; diperlukan pembaruan terencana, pengujian ulang, dan audit ulang.
-5. Percobaan sinkronisasi GitHub pada sesi ini gagal karena nama host `github.com` tidak dapat di-resolve. Push dokumen perlu diverifikasi ulang ketika koneksi GitHub tersedia.
+5. Dokumen dan bukti audit telah di-commit ke branch `main`, dipush ke GitHub, dan berkas dokumen berhasil diverifikasi dapat dibaca dari repositori.
 
 ## 7. Catatan Pemanfaatan AI
 
